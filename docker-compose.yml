@@ -1,0 +1,23 @@
+# Local Postgres for development.
+# Production (Vercel + Neon/Supabase/RDS) is the same engine — only DATABASE_URL changes.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: lumen-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lumen
+      POSTGRES_PASSWORD: lumen
+      POSTGRES_DB: lumen
+    ports:
+      - "5433:5432" # 5433 on the host to avoid clashing with a local Postgres install
+    volumes:
+      - lumen-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lumen -d lumen"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  lumen-pgdata:
