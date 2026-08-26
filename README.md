@@ -174,7 +174,7 @@ studio's timezone, not UTC — an 8pm booking on 31 January in New York is
 1 February in UTC and would land in the wrong month on every chart.
 
 Month-to-date is compared against the *same stretch* of the previous month.
-Comparing 25 days against 31 shows a decline every month until the last day.
+Comparing 25 days against 31 shows a decline every month until the last day!
 
 ### The chart palette was validated, not chosen
 
