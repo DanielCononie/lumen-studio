@@ -25,7 +25,7 @@ export type AdminBookingState = {
   errors?: Record<string, string>;
 };
 
-const schema = customerDetailsSchema.omit({ website: true }).extend({
+const schema = customerDetailsSchema.extend({
   serviceId: z.uuid("Choose a service"),
   date: plainDateSchema,
   time: wallTimeSchema,

@@ -61,14 +61,25 @@ export const customerDetailsSchema = z.object({
     .trim()
     .max(500, "Please keep notes under 500 characters")
     .transform((value) => (value === "" ? null : value)),
-  /** Honeypot: real people leave it empty, bots fill it in. */
-  website: z.string().max(0).optional(),
 });
 
 export const createBookingSchema = customerDetailsSchema.extend({
   serviceId: z.uuid("Choose a service"),
   date: plainDateSchema,
   time: wallTimeSchema,
+  /**
+   * Honeypot — deliberately unconstrained.
+   *
+   * It used to be `z.string().max(0)`, which looked tighter and was much
+   * worse: validation ran first, so a filled honeypot came back as a field
+   * error keyed to an input the customer cannot see, under the message
+   * "Please check the highlighted fields." Nothing was highlighted, and
+   * resubmitting refilled it. A real booking was unrecoverable.
+   *
+   * Deciding what a filled honeypot *means* is the action's job, not the
+   * schema's. See lib/actions/booking.ts.
+   */
+  subject: z.string().optional(),
 });
 
 export type CustomerDetailsInput = z.input<typeof customerDetailsSchema>;

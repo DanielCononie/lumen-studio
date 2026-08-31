@@ -39,10 +39,34 @@ export function DetailsForm({
       <input type="hidden" name="date" value={date} />
       <input type="hidden" name="time" value={time} />
 
-      {/* Honeypot — hidden from people, irresistible to bots. */}
-      <div aria-hidden className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
-        <label htmlFor="website">Website</label>
-        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+      {/*
+        Honeypot — bait for bots, invisible to people *and* to autofill.
+
+        The first version was a labelled `website` input parked off-screen at
+        left:-9999px. Browsers and password managers happily filled it: a
+        labelled text field named "website" is exactly what their heuristics
+        look for, and `autocomplete="off"` is advisory — Chrome and 1Password
+        both ignore it. Real customers were being turned away as bots.
+
+        So: `display:none` rather than off-screen (password managers skip
+        undisplayed inputs; bots that parse the DOM don't apply CSS, and the
+        headless-browser bots that would render it defeat an off-screen field
+        anyway), no <label> to match on, a name that isn't an autofill token,
+        and the explicit per-manager opt-outs below.
+      */}
+      <div hidden aria-hidden>
+        <input
+          hidden
+          id="subject"
+          name="subject"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          data-1p-ignore
+          data-lpignore="true"
+          data-bwignore
+          data-form-type="other"
+        />
       </div>
 
       {state.status === "error" && state.message && (

@@ -98,7 +98,7 @@ export async function createBooking(
     email: formData.get("email"),
     phone: formData.get("phone") ?? "",
     notes: formData.get("notes") ?? "",
-    website: formData.get("website") ?? "",
+    subject: formData.get("subject") ?? "",
   });
 
   if (!parsed.success) {
@@ -118,8 +118,22 @@ export async function createBooking(
 
   const input = parsed.data;
 
-  // Honeypot. Silently succeed-shaped failure: don't tell a bot why.
-  if (input.website) {
+  /* --- honeypot ------------------------------------------------------- *
+   *
+   * The bait field is display:none and carries the password-manager opt-out
+   * attributes, so browser autofill leaves it alone — see DetailsForm. Naive
+   * form-filling bots don't apply CSS and fill it anyway, which is the whole
+   * population a honeypot can realistically catch.
+   *
+   * The failure is deliberately vague: telling a bot which check it failed is
+   * telling it how to pass. Logged (length only — never the value, which is
+   * whatever got typed or autofilled) so a false positive is diagnosable
+   * rather than an invisible lost booking.
+   */
+  if (input.subject) {
+    console.warn(
+      `createBooking: honeypot tripped (${input.subject.length} chars) — booking refused`,
+    );
     return { status: "error", message: "Something went wrong. Please try again." };
   }
 
